@@ -10,7 +10,7 @@ file covers the whole product line.
 
 ## Install
 
-1. Download `Wolfpack-Matrix.qplug` from the latest release (or this repo).
+1. Download `Wolfpack-Matrix.qplug` from this repo (click the file, then the download button).
 2. Double-click it to install, or copy it into
    `Documents\QSC\Q-SYS Designer\Plugins`.
 3. Restart Q-SYS Designer. The plugin appears under **Plugins → Wolfpack**.
