@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wolfpack Matrix Preview — v1.2.0</title>
+<style>
+  :root{
+    --cyan:#00aeef; --green:#00b050; --grey:#6e6e6e;
+    --bg:#eef1f5; --panel:#ffffff; --box:#e1e4eb; --text:#1e1e1e; --muted:#5a6270;
+    --border:#c9cfd9; --accent:#0077b6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--text);font-size:15px}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px}
+  h1{font-size:21px;margin:4px 0 2px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:13.5px}
+  .bar{background:var(--panel);border:1px solid var(--border);border-radius:10px;
+       padding:12px;margin-bottom:12px}
+  .bar .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .bar label{font-size:13px;color:var(--muted)}
+  .bar input[type=number]{width:64px;padding:7px;border:1px solid var(--border);
+       border-radius:6px;font-size:15px}
+  .bar input[type=color]{width:44px;height:32px;padding:2px;vertical-align:middle;
+       border:1px solid var(--border);border-radius:6px;background:var(--panel)}
+  button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--border);
+       background:var(--panel);padding:8px 13px}
+  button:hover{border-color:var(--accent)}
+  button.preset.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tabs{display:flex;gap:6px;margin-bottom:-1px}
+  .tabs button{border-bottom:none;border-radius:9px 9px 0 0;padding:9px 18px;background:var(--box)}
+  .tabs button.active{background:var(--panel);font-weight:600}
+  .page{background:var(--panel);border:1px solid var(--border);border-radius:0 10px 10px 10px;
+        padding:14px;min-height:430px}
+  .switch{display:grid;grid-template-columns:1fr 270px 1fr;gap:14px}
+  @media (max-width:860px){.switch{grid-template-columns:1fr}}
+  .group{background:var(--box);border:1px solid var(--border);border-radius:8px;padding:10px}
+  .group h2{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:600}
+  .grid{display:grid;gap:6px}
+  .io{border:none;color:#fff;font-weight:600;padding:10px 4px;min-height:52px;
+      word-break:break-word;line-height:1.15}
+  .io small{display:block;font-weight:400;opacity:.85;font-size:11px}
+  .io.off{background:var(--grey)}
+  .io.in.on{background:var(--cyan)}
+  .io.out.on{background:var(--green)}
+  .center{display:flex;flex-direction:column;gap:9px}
+  .readout{background:#f7f9fb;border:1px solid var(--border);border-radius:8px;
+           padding:10px;white-space:pre-line;font-size:13.5px;min-height:44px}
+  .readout.routes{flex:1;overflow:auto;max-height:300px}
+  .center .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .center .btns button{background:var(--grey);color:#fff;border:none;font-weight:600;padding:12px 6px}
+  .status{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--muted)}
+  .led{width:14px;height:14px;border-radius:50%;background:#bbb;flex:none}
+  .led.on{background:var(--green)}
+  .names{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:700px){.names{grid-template-columns:1fr}}
+  .namecols{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+  .namefield{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+  .namefield input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--border);
+       border-radius:6px;font:inherit;font-size:14px;color:var(--text)}
+  .setup{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:700px){.setup{grid-template-columns:1fr}}
+  .setup input[type=text]{padding:8px;border:1px solid var(--border);border-radius:6px;font:inherit}
+  .log{background:#14181d;color:#cfe3ef;border-radius:8px;padding:11px;height:300px;
+       overflow:auto;white-space:pre-line;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+  .view{white-space:pre-line;font-size:15px;line-height:1.55}
+  .foot{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.5}
+  textarea#copybox{width:100%;height:110px;margin-top:10px;display:none;
+       font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Wolfpack Modular Matrix — Preview</h1>
+  <p class="sub">Clickable simulator for plugin <b>v1.2.0</b>. It mirrors the plugin’s
+  Switch / Presets / Setup / Names / View pages and routing logic, but talks to no hardware —
+  poke at it, change the size, names, and lit-button colors, try saving/recalling presets,
+  and tell Kia what to tweak. No screenshots needed.</p>
+
+  <div class="bar">
+    <div class="row" id="presets"></div>
+    <div class="row" style="margin-top:10px">
+      <label>Inputs (Designer property)
+        <input type="number" id="nIn" min="1" max="36" value="18"></label>
+      <label>Outputs
+        <input type="number" id="nOut" min="1" max="36" value="18"></label>
+      <label>Presets
+        <input type="number" id="nPresets" min="0" max="40" value="24"></label>
+      <span id="sizelabel" style="font-weight:600"></span>
+      <span style="flex:1"></span>
+      <button id="copyBtn" type="button">Copy settings</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span style="font-size:13px;color:var(--muted)">Lit-button colors (Setup page in the plugin):</span>
+      <label>Input <input type="color" id="inColor" value="#00aeef"></label>
+      <label>Output <input type="color" id="outColor" value="#00b050"></label>
+      <label>Unlit <input type="color" id="offColor" value="#6e6e6e"></label>
+      <button id="allBlueBtn" type="button">All blue (your old look)</button>
+      <button id="cyanGreenBtn" type="button">Cyan + green</button>
+    </div>
+    <textarea id="copybox" readonly></textarea>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="page" id="page"></div>
+  <div class="status"><span class="led on" id="led"></span><span id="status"></span></div>
+
+  <p class="foot">In Designer, Inputs / Outputs (1–36) and Presets (0–40, 0 = no presets)
+  are set in the component’s <b>Properties</b> pane before building a UCI. Names are typed
+  once on the plugin’s Names page. Lit-button colors are picked with swatches on the
+  Setup page and override UCI button colors so panel and UCI match. Presets are the matrix’s
+  own scenes (<code>SaveN.</code> / <code>RecallN.</code>) — saving takes Save Mode plus
+  two taps so a stray tap can’t overwrite one. Your existing design keeps its saved IP
+  and UCI wiring.</p>
+</div>
+
+<script>
+"use strict";
+var EXAMPLE_IN  = ["Stage","Camera 1","Camera 2","Signage","DVD","Security","Guest","Laptop",
+                "9","10","11","12","13","14","15","16","17","18"];
+var EXAMPLE_OUT = ["Main L","Main R","Lobby","Sign","Chapel","Office","TV 1","TV 2",
+                "9","10","11","12","13","14","15","16","17","18"];
+
+var state = {
+  tab: "Switch", nIn: 18, nOut: 18, nPresets: 24, selected: 0,
+  inNames: EXAMPLE_IN.slice(), outNames: EXAMPLE_OUT.slice(),
+  routes: [], ip: "192.168.0.80", port: "5000", beep: false, log: [],
+  inColor: "#00aeef", outColor: "#00b050", offColor: "#6e6e6e",
+  savedPresets: {}, activePreset: 0, saveMode: false, armedPreset: 0
+};
+function exampleRoutes(){
+  var r = new Array(37).fill(0);
+  [1,2,3,5,6,10].forEach(function(o){ r[o] = 3; });   
+  r[4] = 4;                                            
+  [7,8,9,11,12].forEach(function(o){ r[o] = 6; });     
+  r[13] = 8;                                           
+  return r;
+}
+state.routes = exampleRoutes();
+
+function clamp(v){ v = Math.floor(Number(v) || 18); return Math.min(36, Math.max(1, v)); }
+function inLabel(i){ return (state.inNames[i-1] || "").trim() || ("Input " + i); }
+function outLabel(o){ return (state.outNames[o-1] || "").trim() || ("Output " + o); }
+function cols(count){ return count <= 18 ? 3 : 6; }
+function logMsg(t){ state.log.push(t); if (state.log.length > 40) state.log.shift(); }
+function setStatus(t){ document.getElementById("status").textContent = t; }
+
+var PRESETS = [
+  { name: "Example 18x18", nIn: 18, nOut: 18, example: true },
+  { name: "Generic 9x9", nIn: 9, nOut: 9 },
+  { name: "Generic 16x16", nIn: 16, nOut: 16 },
+  { name: "Generic 18x18", nIn: 18, nOut: 18 },
+  { name: "Generic 36x36", nIn: 36, nOut: 36 },
+  { name: "8 in x 16 out", nIn: 8, nOut: 16 }
+];
+var activePreset = 0;
+
+function applyPreset(idx){
+  var p = PRESETS[idx]; activePreset = idx;
+  state.nIn = p.nIn; state.nOut = p.nOut; state.selected = 0;
+  if (p.example){
+    state.inNames = EXAMPLE_IN.slice(); state.outNames = EXAMPLE_OUT.slice();
+    state.routes = exampleRoutes(); state.ip = "192.168.0.80";
+  } else {
+    state.inNames = []; state.outNames = []; state.ip = "192.168.0.80";
+    state.routes = new Array(37).fill(0);
+    for (var o = 1; o <= Math.min(p.nIn, p.nOut); o++) state.routes[o] = o;
+  }
+  document.getElementById("nIn").value = p.nIn;
+  document.getElementById("nOut").value = p.nOut;
+  logMsg("Preview preset: " + p.name);
+  render();
+}
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function ioButton(kind, n){
+  var isIn = kind === "in";
+  var lit;
+  if (state.selected > 0){
+    lit = isIn ? (n === state.selected) : (state.routes[n] === state.selected);
+  } else if (isIn){
+    lit = state.routes.slice(1, state.nOut + 1).indexOf(n) >= 0;
+  } else {
+    lit = state.routes[n] > 0;
+  }
+  var b = el("button", "io " + kind + (lit ? " on" : " off"));
+  b.type = "button";
+  b.style.background = lit ? (isIn ? state.inColor : state.outColor) : state.offColor;
+  b.appendChild(document.createTextNode(isIn ? inLabel(n) : outLabel(n)));
+  b.appendChild(el("small", null, (isIn ? "Input " : "Output ") + n));
+  b.onclick = function(){
+    if (isIn){
+      state.selected = (state.selected === n) ? 0 : n;
+      setStatus(state.selected ? ("Selected: " + inLabel(n) + " (" + n + ")")
+                               : "Selection cleared.");
+    } else {
+      if (!state.selected){ setStatus("Select an input first, then tap an output."); return; }
+      var cmd = state.selected + "X" + n + ".";
+      state.routes[n] = state.selected;
+      state.activePreset = 0;
+      logMsg("TX: " + cmd); logMsg("RX raw: OK");
+      setStatus("Sent " + cmd + " — Last reply: OK (simulated)");
+    }
+    render();
+  };
+  return b;
+}
+
+function routeLines(){
+  var byIn = {}, lines = [];
+  for (var o = 1; o <= state.nOut; o++){
+    var inp = state.routes[o];
+    if (inp > 0){ (byIn[inp] = byIn[inp] || []).push(outLabel(o)); }
+  }
+  for (var i = 1; i <= state.nIn; i++){
+    if (byIn[i]) lines.push(inLabel(i) + " (" + i + ") → " + byIn[i].join(", "));
+  }
+  return lines.length ? lines.join("\n") : "No routes";
+}
+
+function renderSwitch(page){
+  var wrap = el("div", "switch");
+  [["in", "Inputs", state.nIn], ["out", "Outputs", state.nOut]].forEach(function(cfg, side){
+    var group = el("div", "group");
+    group.appendChild(el("h2", null, cfg[1] + " (" + cfg[2] + ")"));
+    var grid = el("div", "grid");
+    grid.style.gridTemplateColumns = "repeat(" + cols(cfg[2]) + ", 1fr)";
+    for (var n = 1; n <= cfg[2]; n++) grid.appendChild(ioButton(cfg[0], n));
+    group.appendChild(grid);
+    if (side === 0){
+      wrap.appendChild(group);
+      var center = el("div", "center");
+      center.appendChild(el("div", "readout", state.selected
+        ? ("Selected: " + inLabel(state.selected) + " (" + state.selected + ")")
+        : "Tap an input, then tap outputs to route it."));
+      center.appendChild(el("div", "readout routes", routeLines()));
+      var btns = el("div", "btns");
+      [["Route to All", function(){
+          if (!state.selected){ setStatus("Select an input first."); return; }
+          for (var o = 1; o <= state.nOut; o++) state.routes[o] = state.selected;
+          state.activePreset = 0;
+          logMsg("TX: " + state.selected + "All."); logMsg("RX raw: OK");
+          setStatus("Sent " + state.selected + "All. (simulated)");
+        }],
+       ["1 : 1", function(){
+          for (var o = 1; o <= state.nOut; o++) state.routes[o] = o <= state.nIn ? o : 0;
+          state.activePreset = 0;
+          logMsg("TX: All1."); logMsg("RX raw: OK");
+          setStatus("Sent All1. (simulated)");
+        }],
+       ["Clear", function(){ state.selected = 0; setStatus("Selection cleared."); }],
+       ["Refresh", function(){
+          logMsg("Polling routing: 1?. to " + state.nIn + "?.");
+          for (var i = 1; i <= state.nIn; i++){
+            var outs = [];
+            for (var o = 1; o <= state.nOut; o++) if (state.routes[o] === i) outs.push(o);
+            if (outs.length) logMsg("RX raw: " + i + "->" + outs.join(",") + ".");
+          }
+          setStatus("Connected — routing updated (simulated)");
+        }]].forEach(function(cfg2){
+          var b = el("button", null, cfg2[0]); b.type = "button";
+          b.onclick = function(){ cfg2[1](); render(); };
+          btns.appendChild(b);
+        });
+      center.appendChild(btns);
+      wrap.appendChild(center);
+    } else {
+      wrap.appendChild(group);
+    }
+  });
+  page.appendChild(wrap);
+}
+
+function renderPresets(page){
+  page.appendChild(el("p", "sub",
+    "Tap a preset to recall it. To save: turn on Save Mode, tap a preset, " +
+    "tap it again to overwrite. In the plugin these are the matrix\u2019s own " +
+    "scenes (SaveN. / RecallN.), so they also work from the touch screen."));
+  var grid = el("div", "grid");
+  var pcols = state.nPresets <= 9 ? 3 : (state.nPresets <= 16 ? 4 : 8);
+  grid.style.gridTemplateColumns = "repeat(" + pcols + ", 1fr)";
+  for (var n = 1; n <= state.nPresets; n++){
+    (function(n){
+      var lit = (n === state.activePreset) || (n === state.armedPreset);
+      var b = el("button", "io", ("Preset " + n) +
+                 (state.savedPresets[n] ? "" : " (empty)"));
+      b.type = "button";
+      b.style.background = lit ? state.inColor : state.offColor;
+      b.style.minHeight = "52px";
+      b.onclick = function(){
+        if (state.saveMode){
+          if (state.armedPreset !== n){
+            state.armedPreset = n;
+            setStatus("Tap " + ("Preset " + n) + " again to overwrite it with the current routing.");
+          } else {
+            state.armedPreset = 0; state.saveMode = false;
+            state.savedPresets[n] = state.routes.slice();
+            state.activePreset = n;
+            logMsg("TX: Save" + n + "."); logMsg("RX raw: OK");
+            setStatus("Saved current routing to " + ("Preset " + n) + ". (simulated)");
+          }
+        } else if (state.savedPresets[n]){
+          state.routes = state.savedPresets[n].slice();
+          state.activePreset = n; state.selected = 0;
+          logMsg("TX: Recall" + n + "."); logMsg("RX raw: OK");
+          setStatus("Recalled " + ("Preset " + n) + ". (simulated)");
+        } else {
+          logMsg("TX: Recall" + n + ".");
+          setStatus(("Preset " + n) + " is empty in this preview \u2014 save to it first.");
+        }
+        render();
+      };
+      grid.appendChild(b);
+    })(n);
+  }
+  page.appendChild(grid);
+  var row = el("div", "row");
+  row.style.marginTop = "14px";
+  var save = el("button", null, "Save Mode: " + (state.saveMode ? "ON" : "OFF"));
+  save.type = "button";
+  save.style.background = state.saveMode ? "#c00000" : "";
+  save.style.color = state.saveMode ? "#fff" : "";
+  save.onclick = function(){
+    state.saveMode = !state.saveMode; state.armedPreset = 0;
+    setStatus(state.saveMode
+      ? "Save Mode ON \u2014 tap a preset, then tap it again to overwrite."
+      : "Save Mode off \u2014 tap a preset to recall it.");
+    render();
+  };
+  row.appendChild(save);
+  page.appendChild(row);
+}
+
+function renderSetup(page){
+  var wrap = el("div", "setup");
+  var left = el("div");
+  left.appendChild(el("h2", null, "Connection"));
+  var ip = document.createElement("input");
+  ip.type = "text"; ip.value = state.ip; ip.size = 18;
+  ip.onchange = function(){ state.ip = ip.value; };
+  var port = document.createElement("input");
+  port.type = "text"; port.value = state.port; port.size = 7;
+  port.onchange = function(){ state.port = port.value; };
+  var connect = el("button", null, "Connect"); connect.type = "button";
+  connect.onclick = function(){
+    logMsg("Connecting to " + state.ip + ":" + state.port);
+    logMsg("Connected to matrix (simulated)");
+    setStatus("Connected (simulated)");
+    render();
+  };
+  var beep = el("button", null, "Beep: " + (state.beep ? "ON" : "OFF")); beep.type = "button";
+  beep.onclick = function(){
+    state.beep = !state.beep;
+    logMsg("TX: " + (state.beep ? "BeepON." : "BeepOFF."));
+    render();
+  };
+  [ip, port, connect].forEach(function(x){ left.appendChild(x); left.appendChild(document.createTextNode(" ")); });
+  left.appendChild(el("p", "sub",
+    "TCP 5000 · Factory LAN1 192.168.0.80 · LAN2 192.168.1.80"));
+  left.appendChild(el("p", null,
+    "Wolfpack Modular Matrix v1.3.1 — " + state.nIn + "x" + state.nOut +
+    ", " + state.nPresets + " presets"));
+  left.appendChild(beep);
+  left.appendChild(el("h2", null, "Button Colors — tap a swatch"));
+  var allBlue = el("button", null, "All Blue"); allBlue.type = "button";
+  allBlue.onclick = function(){
+    state.inColor = "#00aeef"; state.outColor = "#00aeef";
+    syncColorPickers(); setStatus("Button colors: all blue."); render();
+  };
+  var cyanGreen = el("button", null, "Cyan + Green"); cyanGreen.type = "button";
+  cyanGreen.onclick = function(){
+    state.inColor = "#00aeef"; state.outColor = "#00b050";
+    syncColorPickers(); setStatus("Button colors: cyan inputs, green outputs."); render();
+  };
+  left.appendChild(allBlue);
+  left.appendChild(document.createTextNode(" "));
+  left.appendChild(cyanGreen);
+  [["Lit input", "inColor"], ["Lit output", "outColor"]].forEach(function(row){
+    var line = el("div", "row");
+    line.appendChild(el("span", null, row[0]));
+    [["Blue","#0066cc"],["Cyan","#00aeef"],["Green","#00b050"],
+     ["Orange","#ed7d31"],["Red","#c00000"],["Purple","#7030a0"]]
+    .forEach(function(sw){
+      var b = el("button", null, sw[0]); b.type = "button";
+      b.style.background = sw[1]; b.style.color = "#fff"; b.style.border = "none";
+      b.onclick = function(){
+        state[row[1]] = sw[1]; syncColorPickers();
+        setStatus(row[0] + " color: " + sw[0] + " (" + sw[1].toUpperCase() + ")");
+        render();
+      };
+      line.appendChild(b);
+    });
+    left.appendChild(line);
+  });
+  [["Lit input", "inColor"], ["Lit output", "outColor"], ["Unlit", "offColor"]]
+  .forEach(function(cfg){
+    var field = el("label", "namefield", cfg[0]);
+    var input = document.createElement("input");
+    input.type = "text"; input.value = state[cfg[1]].toUpperCase(); input.size = 10;
+    input.onchange = function(){
+      var v = input.value.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(v)){ state[cfg[1]] = v.toLowerCase(); syncColorPickers(); }
+      render();
+    };
+    field.appendChild(input);
+    left.appendChild(field);
+  });
+  left.appendChild(el("p", "sub",
+    "Or type a custom hex value. Colors override UCI button colors so " +
+    "panel and UCI match."));
+  var right = el("div");
+  right.appendChild(el("h2", null, "Log"));
+  right.appendChild(el("div", "log", state.log.join("\n") || "(nothing yet — route something)"));
+  wrap.appendChild(left); wrap.appendChild(right);
+  page.appendChild(wrap);
+}
+
+function renderNames(page){
+  page.appendChild(el("p", "sub",
+    "Type a name for each input/output. Leave blank for \u201cInput N\u201d / " +
+    "\u201cOutput N\u201d. Changes show on the Switch and View pages right away."));
+  var wrap = el("div", "names");
+  [["Input", state.nIn, state.inNames], ["Output", state.nOut, state.outNames]]
+  .forEach(function(cfg){
+    var side = el("div");
+    side.appendChild(el("h2", null, cfg[0] + " names"));
+    var grid = el("div", "namecols");
+    for (var n = 1; n <= cfg[1]; n++){
+      (function(n){
+        var field = el("label", "namefield", cfg[0] + " " + n);
+        var input = document.createElement("input");
+        input.type = "text"; input.value = cfg[2][n - 1] || "";
+        input.placeholder = cfg[0] + " " + n;
+        input.oninput = function(){ cfg[2][n - 1] = input.value; };
+        field.appendChild(input);
+        grid.appendChild(field);
+      })(n);
+    }
+    side.appendChild(grid);
+    wrap.appendChild(side);
+  });
+  page.appendChild(wrap);
+}
+
+function renderView(page){
+  var lines = [];
+  for (var o = 1; o <= state.nOut; o++){
+    var inp = state.routes[o];
+    lines.push(outLabel(o) + " (" + o + ")  ←  " +
+               (inp > 0 ? inLabel(inp) + " (" + inp + ")" : "—"));
+  }
+  page.appendChild(el("div", "view", lines.join("\n")));
+}
+
+function render(){
+  document.getElementById("title").textContent =
+    "Wolfpack Modular Matrix " + state.nIn + " x " + state.nOut + " — Preview";
+  document.getElementById("sizelabel").textContent =
+    "= " + state.nIn + "x" + state.nOut + " (" +
+    cols(state.nIn) + " cols in, " + cols(state.nOut) + " cols out)";
+
+  var presets = document.getElementById("presets");
+  presets.innerHTML = "";
+  PRESETS.forEach(function(p, idx){
+    var b = el("button", "preset" + (idx === activePreset ? " active" : ""), p.name);
+    b.type = "button";
+    b.onclick = function(){ applyPreset(idx); };
+    presets.appendChild(b);
+  });
+
+  var tabs = document.getElementById("tabs");
+  tabs.innerHTML = "";
+  var tabNames = ["Switch"];
+  if (state.nPresets > 0) tabNames.push("Presets");
+  tabNames.push("Setup", "Names", "View");
+  if (tabNames.indexOf(state.tab) < 0) state.tab = "Switch";
+  tabNames.forEach(function(name){
+    var b = el("button", name === state.tab ? "active" : "", name);
+    b.type = "button";
+    b.onclick = function(){ state.tab = name; render(); };
+    tabs.appendChild(b);
+  });
+
+  var page = document.getElementById("page");
+  page.innerHTML = "";
+  if (state.tab === "Switch") renderSwitch(page);
+  else if (state.tab === "Presets") renderPresets(page);
+  else if (state.tab === "Setup") renderSetup(page);
+  else if (state.tab === "Names") renderNames(page);
+  else renderView(page);
+}
+
+function sizeChanged(){
+  state.nIn = clamp(document.getElementById("nIn").value);
+  state.nOut = clamp(document.getElementById("nOut").value);
+  state.nPresets = Math.min(40, Math.max(0,
+    Math.floor(Number(document.getElementById("nPresets").value) || 0)));
+  document.getElementById("nIn").value = state.nIn;
+  document.getElementById("nOut").value = state.nOut;
+  document.getElementById("nPresets").value = state.nPresets;
+  if (state.selected > state.nIn) state.selected = 0;
+  activePreset = -1;
+  logMsg("Preview size: " + state.nIn + "x" + state.nOut);
+  render();
+}
+document.getElementById("nIn").onchange = sizeChanged;
+document.getElementById("nOut").onchange = sizeChanged;
+document.getElementById("nPresets").onchange = sizeChanged;
+
+function syncColorPickers(){
+  document.getElementById("inColor").value = state.inColor;
+  document.getElementById("outColor").value = state.outColor;
+  document.getElementById("offColor").value = state.offColor;
+}
+[["inColor", "inColor"], ["outColor", "outColor"], ["offColor", "offColor"]]
+.forEach(function(cfg){
+  document.getElementById(cfg[0]).oninput = function(e){
+    state[cfg[1]] = e.target.value;
+    render();
+  };
+});
+document.getElementById("allBlueBtn").onclick = function(){
+  state.inColor = "#00aeef"; state.outColor = "#00aeef";
+  syncColorPickers(); render();
+  setStatus("All blue: lit input and lit output both #00AEEF.");
+};
+document.getElementById("cyanGreenBtn").onclick = function(){
+  state.inColor = "#00aeef"; state.outColor = "#00b050";
+  syncColorPickers(); render();
+  setStatus("Cyan inputs, green outputs.");
+};
+
+document.getElementById("copyBtn").onclick = function(){
+  var lines = ["Wolfpack preview settings",
+               "Size: " + state.nIn + " inputs x " + state.nOut + " outputs, " +
+                 state.nPresets + " presets",
+               "Colors: lit input " + state.inColor.toUpperCase() +
+                 ", lit output " + state.outColor.toUpperCase() +
+                 ", unlit " + state.offColor.toUpperCase(),
+               "IP: " + state.ip + "  Port: " + state.port, "Input names:"];
+  for (var i = 1; i <= state.nIn; i++) lines.push(i + ". " + inLabel(i));
+  lines.push("Output names:");
+  for (var o = 1; o <= state.nOut; o++) lines.push(o + ". " + outLabel(o));
+  var box = document.getElementById("copybox");
+  box.value = lines.join("\n");
+  box.style.display = "block";
+  box.select();
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(box.value);
+    setStatus("Copied — paste it to Kia in chat.");
+  } else {
+    setStatus("Copy the text in the box and paste it to Kia.");
+  }
+};
+
+logMsg("Wolfpack Modular Matrix v1.3.1 — 18 inputs x 18 outputs, 24 presets (preview)");
+setStatus("Connected (simulated) — tap an input, then an output.");
+render();
+</script>
+</body>
+</html>
