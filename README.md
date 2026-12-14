@@ -3,7 +3,7 @@
 A Q-SYS Designer plugin for HDTV Supply **WolfPack modular matrix
 switchers**, any size from **1x1 to 36x36** — 9x9, 16x16, 18x18,
 36x36, even partly populated chassis like 8-in/16-out. One plugin
-file covers the whole product line.
+file covers every modular chassis up to 36 ports a side.
 
 ![Version](https://img.shields.io/badge/version-1.3.1-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -19,8 +19,8 @@ file covers the whole product line.
    in the Properties pane — before building a UCI. The component
    renames itself to match (e.g. "Wolfpack Modular Matrix 9x9") and
    only builds the controls that size needs.
-5. On the plugin's Setup page, enter the matrix IP (factory LAN1 is
-   `192.168.0.80`, TCP port `5000`) and press Connect.
+5. On the plugin's Setup page, enter the matrix IP (factory LAN1 default
+   is `192.168.0.80` on many models — check yours — TCP port `5000`) and press Connect.
 
 Full walkthrough, UCI build guide, and command reference:
 [`Wolfpack-UCI-Build-Guide.md`](Wolfpack-UCI-Build-Guide.md).
@@ -32,18 +32,19 @@ Full walkthrough, UCI build guide, and command reference:
 - **Tap-to-route** — tap an input, tap outputs. Route to All,
   One-to-One, Clear Selection, Refresh.
 - **Live routing feedback** — polls the matrix on connect and every
-  60 seconds; lit buttons always reflect real routing, including
-  changes made from the front panel or web GUI.
+  60 seconds; lit buttons track real routing, including
+  changes made from the front panel or web GUI (picked up on the
+  next poll, within a minute).
 - **Preset scenes** — recall with one tap; save with Save Mode plus a
   two-tap overwrite guard, so a UCI user can't clobber a scene by
-  accident. Presets are the matrix's own scenes, so they survive
-  power cycles and match the touch-screen scenes. Set Presets to 0
+  accident. Presets are the matrix's own scenes (SaveY./RecallY.), the same
+  scenes the web GUI uses. Set Presets to 0
   to remove the page entirely.
 - **Editable names** — type input/output names once on the Names
   page; they drive the button legends and readouts.
 - **Button colors** — swatch picker on Setup (including an All Blue
-  look) or type any hex/name. Colors apply to the plugin panel and
-  UCI buttons alike.
+  look) or type any hex/name. Colors are set at runtime, so they carry to
+  UCI buttons wired to the same controls.
 - **Beeper toggle**, connection status, and a TX/RX log for debugging.
 
 ## Preview without hardware
@@ -55,8 +56,9 @@ before you install anything.
 
 ## Tested
 
-- Verified running an 18x18 modular matrix in daily production use
-  (routing, polling, colors).
+- Routing and polling verified running an 18x18 modular matrix in
+  daily production use; color swatches verified in Designer
+  emulation against that matrix.
 - Mocked-runtime test suite in `test-wolfpack.lua` covers sizes
   9x9 / 16x16 / 18x18 / 36x36 / 8x16 / 16x8 / 1x1, presets, colors,
   and reply parsing: `lua5.4 test-wolfpack.lua`.
