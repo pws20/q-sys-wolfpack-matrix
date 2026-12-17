@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wolfpack Matrix Preview — v1.2.0</title>
+<title>Wolfpack Matrix Preview — v1.3.1</title>
 <style>
   :root{
     --cyan:#00aeef; --green:#00b050; --grey:#6e6e6e;
@@ -73,10 +73,10 @@
 <body>
 <div class="wrap">
   <h1 id="title">Wolfpack Modular Matrix — Preview</h1>
-  <p class="sub">Clickable simulator for plugin <b>v1.2.0</b>. It mirrors the plugin’s
+  <p class="sub">Clickable simulator for plugin <b>v1.3.1</b>. It mirrors the plugin’s
   Switch / Presets / Setup / Names / View pages and routing logic, but talks to no hardware —
   poke at it, change the size, names, and lit-button colors, try saving/recalling presets,
-  and tell Kia what to tweak. No screenshots needed.</p>
+  Try it before installing.</p>
 
   <div class="bar">
     <div class="row" id="presets"></div>
@@ -96,7 +96,7 @@
       <label>Input <input type="color" id="inColor" value="#00aeef"></label>
       <label>Output <input type="color" id="outColor" value="#00b050"></label>
       <label>Unlit <input type="color" id="offColor" value="#6e6e6e"></label>
-      <button id="allBlueBtn" type="button">All blue (your old look)</button>
+      <button id="allBlueBtn" type="button">All blue</button>
       <button id="cyanGreenBtn" type="button">Cyan + green</button>
     </div>
     <textarea id="copybox" readonly></textarea>
@@ -111,7 +111,7 @@
   once on the plugin’s Names page. Lit-button colors are picked with swatches on the
   Setup page and override UCI button colors so panel and UCI match. Presets are the matrix’s
   own scenes (<code>SaveN.</code> / <code>RecallN.</code>) — saving takes Save Mode plus
-  two taps so a stray tap can’t overwrite one. Your existing design keeps its saved IP
+  two taps so a stray tap can’t overwrite one. An existing design keeps its saved IP
   and UCI wiring.</p>
 </div>
 
@@ -554,9 +554,9 @@ document.getElementById("copyBtn").onclick = function(){
   box.select();
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(box.value);
-    setStatus("Copied — paste it to Kia in chat.");
+    setStatus("Copied — settings are on your clipboard.");
   } else {
-    setStatus("Copy the text in the box and paste it to Kia.");
+    setStatus("Copy the text in the box above.");
   }
 };
 

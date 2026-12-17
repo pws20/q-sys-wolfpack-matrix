@@ -142,7 +142,7 @@ do
         "Outputs property defaults 18")
   check(p[3].Name == "Presets" and p[3].Value == 24 and p[3].Min == 0 and p[3].Max == 40,
         "Presets property defaults 24, range 0-40")
-  check(env.PluginInfo.Version == "1.3.1", "version is 1.3.0")
+  check(env.PluginInfo.Version == "1.3.1", "version is 1.3.1")
   local props = { Inputs = { Value = 0 }, Outputs = { Value = 99 },
                   page_index = { Value = 1 } }
   check(env.GetPrettyName(props) == "Wolfpack Modular Matrix 1x36",

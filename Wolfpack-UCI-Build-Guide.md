@@ -90,7 +90,7 @@ the design like any other control value.
 
 **Button colors:** on the **Setup** page, under **Button Colors**,
 tap a swatch for **Lit input** and **Lit output**, or tap **All Blue**
-(the old look: outputs light the same blue as inputs) / **Cyan +
+(outputs light the same blue as inputs) / **Cyan +
 Green** (the defaults). Custom colors: type a hex value or color name
 in the **In / Out / Off** fields under the swatches (defaults cyan
 `#00AEEF`, green `#00B050`, grey `#6E6E6E`); an invalid value falls
@@ -275,7 +275,7 @@ Defaults: TCP 5000, UDP 4000, factory LAN1 `192.168.0.80`, LAN2
 ## Files
 
 - `Wolfpack-Matrix.qplug` / `Wolfpack-Matrix.lua` — plugin version
-  1.2.0, byte-identical files; install the `.qplug` (Switch / Presets /
+  1.3.1, byte-identical files; install the `.qplug` (Switch / Presets /
   Setup / Names / View). Configurable Inputs/Outputs properties (1–36,
   default 18x18), Presets property (0–40, default 24) exposing the
   matrix's scene save/recall with overwrite protection, editable
