@@ -10,7 +10,7 @@ file covers every modular chassis up to 36 ports a side.
 
 ## Install
 
-1. Download `Wolfpack-Matrix.qplug` from this repo (click the file, then the download button).
+1. Download `Wolfpack-Matrix.qplug` from the [latest release](https://github.com/pws20/q-sys-wolfpack-matrix/releases/latest).
 2. Double-click it to install, or copy it into
    `Documents\QSC\Q-SYS Designer\Plugins`.
 3. Restart Q-SYS Designer. The plugin appears under **Plugins → Wolfpack**.
@@ -56,9 +56,10 @@ before you install anything.
 
 ## Tested
 
-- Routing and polling verified running an 18x18 modular matrix in
-  daily production use; color swatches verified in Designer
-  emulation against that matrix.
+- Routing, polling, preset scene save/recall, and button colors
+  verified running an 18x18 modular matrix in daily production
+  use; the Designer update path (swap in a new .qplug, Use
+  Installed Plugin) verified on that system.
 - Mocked-runtime test suite in `test-wolfpack.lua` covers sizes
   9x9 / 16x16 / 18x18 / 36x36 / 8x16 / 16x8 / 1x1, presets, colors,
   and reply parsing: `lua5.4 test-wolfpack.lua`.

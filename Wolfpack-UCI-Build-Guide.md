@@ -284,10 +284,11 @@ Defaults: TCP 5000, UDP 4000, factory LAN1 `192.168.0.80`, LAN2
   `test-wolfpack.lua` passes against a mocked Q-SYS runtime at 9x9,
   16x16, 18x18, 36x36, 8x16, 16x8, and 1x1 (controls, layout
   bounds/overlap, polling, routing/preset commands, colors, naming,
-  saved-IP preservation). Still to verify on real hardware: a 9x9
-  (or any non-18x18) chassis, scene save/recall against a real
-  matrix, runtime color override on a UCI, and the update path in
-  Designer.
+  saved-IP preservation). Verified on a real 18x18 matrix in daily
+  production use: routing, polling, preset scene save/recall,
+  runtime button colors on a UCI, and the Designer update path.
+  Still to verify on real hardware: a 9x9 (or any non-18x18)
+  chassis.
 - `Wolfpack-Preview.html` — offline clickable simulator of the plugin
   pages (size presets for 9x9–36x36 and 8x16, editable
   size/names/colors, working preset save/recall, fake routing + log).
